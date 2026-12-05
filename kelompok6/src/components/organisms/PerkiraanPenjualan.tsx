@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
+import AppButton from '@/components/atoms/AppButton';
 import { StickyMilkColors } from '@/constants/design-tokens';
 import { formatRupiah } from '@/context/produk-context';
 import { tentukanAcuan } from '@/lib/ai/forecast-data';
@@ -76,6 +78,7 @@ type Props = {
 };
 
 export default function PerkiraanPenjualan({ transaksi, memuat = false }: Props) {
+  const [tampilkan, setTampilkan] = useState(false);
   const [hasil, setHasil] = useState<HasilPerkiraan | null>(null);
   const [berantai, setBerantai] = useState<HasilPerkiraan[]>([]);
   const [menghitung, setMenghitung] = useState(true);
@@ -86,7 +89,7 @@ export default function PerkiraanPenjualan({ transaksi, memuat = false }: Props)
   const [menuDipilih, setMenuDipilih] = useState<string | null>(null);
 
   useEffect(() => {
-    if (memuat) return;
+    if (!tampilkan || memuat) return;
     let batal = false;
     setMenghitung(true);
     setGalat(false);
@@ -110,7 +113,7 @@ export default function PerkiraanPenjualan({ transaksi, memuat = false }: Props)
     return () => {
       batal = true;
     };
-  }, [transaksi, memuat]);
+  }, [tampilkan, transaksi, memuat]);
 
   const ramai = useMemo(() => {
     try {
@@ -177,6 +180,30 @@ export default function PerkiraanPenjualan({ transaksi, memuat = false }: Props)
 
   const adaHasil = !sedangMenghitung && !galat && hasil !== null;
   const cukupData = adaHasil && hasil!.sumber !== 'kurang-data';
+
+  if (!tampilkan) {
+    return (
+      <View style={styles.wadah}>
+        <View style={styles.card}>
+          <View style={styles.introHeader}>
+            <Ionicons name="sparkles-outline" size={20} color={COLORS.brown} />
+            <Text style={[styles.judulKartu, { marginBottom: 0 }]}>Prediksi Penjualan AI</Text>
+          </View>
+          <Text style={styles.keadaanTeks}>
+            Lihat perkiraan omzet besok, proyeksi 7 hari ke depan, dan rekomendasi stok menu berdasarkan riwayat penjualan.
+          </Text>
+          <AppButton
+            style={styles.tombolPrediksi}
+            textStyle={styles.tombolPrediksiTeks}
+            onPress={() => setTampilkan(true)}
+            accessibilityLabel="Lihat Prediksi"
+          >
+            Lihat Prediksi
+          </AppButton>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wadah}>
@@ -355,6 +382,14 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
   },
   judulKartu: { fontFamily: FONTS.heading, fontSize: 15, color: COLORS.textDark, marginBottom: 8 },
+  introHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  tombolPrediksi: {
+    marginTop: 14,
+    backgroundColor: COLORS.brown,
+    borderRadius: 14,
+    paddingVertical: 12,
+  },
+  tombolPrediksiTeks: { fontFamily: FONTS.headingSemi, fontSize: 14, color: '#FFFFFF' },
 
   pita: {
     alignSelf: 'flex-start',

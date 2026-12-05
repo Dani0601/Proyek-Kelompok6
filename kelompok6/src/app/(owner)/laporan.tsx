@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Share } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import { requireOptionalNativeModule } from 'expo';
 
 import PageTemplate from '@/components/templates/PageTemplate';
 import PerkiraanVsKenyataan from '@/components/organisms/PerkiraanVsKenyataan';
 import { ambilTransaksi, ambilStokMasuk } from '@/lib/transaksi-api';
 import type { DetailTransaksi } from '@/utils/detail-transaksi';
+import { showAlert } from '@/utils/show-alert';
 
 type Mode = 'Tanggal' | 'Bulan' | 'Tahun';
 const MODE: Mode[] = ['Tanggal', 'Bulan', 'Tahun'];
@@ -39,6 +41,123 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const jamDari = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
+const escCsv = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+const escHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function buatCsvLaporan(
+  periode: string,
+  filter: FilterJenis,
+  pendapatan: number,
+  pengeluaran: number,
+  saldo: number,
+  data: Catatan[]
+): string {
+  const header = ['Tanggal', 'Jam', 'Jenis', 'Judul', 'Keterangan', 'Nominal'];
+  const rows = data.map((c) => [
+    escCsv(c.tgl),
+    escCsv(c.jam),
+    escCsv(c.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran'),
+    escCsv(c.judul),
+    escCsv(c.keterangan),
+    c.jenis === 'masuk' ? c.nominal : -c.nominal,
+  ]);
+
+  return [
+    `Laporan Keuangan Sticky Milk,${escCsv(periode)},Filter: ${escCsv(filter)}`,
+    `Pendapatan,${pendapatan},Pengeluaran,${pengeluaran},Saldo,${saldo}`,
+    '',
+    header.join(','),
+    ...rows.map((r) => r.join(',')),
+  ].join('\n');
+}
+
+function buatTeksLaporan(
+  periode: string,
+  filter: FilterJenis,
+  pendapatan: number,
+  pengeluaran: number,
+  saldo: number,
+  data: Catatan[]
+): string {
+  const garis = '--------------------------------';
+  const rincian = data
+    .map(
+      (c) =>
+        `${c.tgl} ${c.jam} | ${c.jenis === 'masuk' ? '+' : '-'}${formatRupiah(c.nominal)}\n  ${c.judul} (${c.keterangan})`
+    )
+    .join('\n');
+
+  return [
+    'LAPORAN KEUANGAN STICKY MILK',
+    `Periode : ${periode}`,
+    `Filter  : ${filter}`,
+    garis,
+    `Pendapatan  : ${formatRupiah(pendapatan)}`,
+    `Pengeluaran : ${formatRupiah(pengeluaran)}`,
+    `Saldo       : ${formatSaldo(saldo)}`,
+    garis,
+    `Rincian (${data.length} catatan):`,
+    rincian,
+  ].join('\n');
+}
+
+function buatHtmlLaporan(
+  periode: string,
+  filter: FilterJenis,
+  pendapatan: number,
+  pengeluaran: number,
+  saldo: number,
+  data: Catatan[]
+): string {
+  const baris = data
+    .map(
+      (c) => `
+      <tr>
+        <td>${escHtml(c.tgl)} ${escHtml(c.jam)}</td>
+        <td>${c.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}</td>
+        <td>${escHtml(c.judul)}</td>
+        <td>${escHtml(c.keterangan)}</td>
+        <td style="text-align:right;color:${c.jenis === 'masuk' ? '#2E7D32' : '#C62828'};">
+          ${c.jenis === 'masuk' ? '+' : '-'}${formatRupiah(c.nominal)}
+        </td>
+      </tr>`
+    )
+    .join('');
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; color: #3B2A1E; padding: 20px; font-size: 12px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: #8A7A6B; margin-bottom: 14px; }
+    .ringkas { display: flex; gap: 12px; margin-bottom: 16px; }
+    .kotak { border: 1px solid #E5D4C3; border-radius: 8px; padding: 10px 14px; flex: 1; }
+    .label { font-size: 11px; color: #8A7A6B; }
+    .nilai { font-size: 15px; font-weight: bold; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #F0E2D2; padding: 7px 6px; text-align: left; }
+    th { background: #FBF6F0; font-size: 11px; color: #8A7A6B; }
+  </style>
+</head>
+<body>
+  <h1>Laporan Keuangan Sticky Milk</h1>
+  <div class="sub">Periode: ${escHtml(periode)} · Filter: ${escHtml(filter)}</div>
+  <div class="ringkas">
+    <div class="kotak"><div class="label">Pendapatan</div><div class="nilai" style="color:#2E7D32;">${formatRupiah(pendapatan)}</div></div>
+    <div class="kotak"><div class="label">Pengeluaran</div><div class="nilai" style="color:#C62828;">${formatRupiah(pengeluaran)}</div></div>
+    <div class="kotak"><div class="label">Saldo</div><div class="nilai">${formatSaldo(saldo)}</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Waktu</th><th>Jenis</th><th>Rincian</th><th>Keterangan</th><th style="text-align:right;">Nominal</th></tr></thead>
+    <tbody>${baris}</tbody>
+  </table>
+</body>
+</html>`;
+}
+
 export default function LaporanScreen() {
   const [semua, setSemua] = useState<Catatan[]>([]);
   // transaksi mentah, dipakai bagian "Perkiraan vs Kenyataan" (tanpa permintaan tambahan ke Supabase)
@@ -49,6 +168,7 @@ export default function LaporanScreen() {
   const [mode, setMode] = useState<Mode>('Tanggal');
   const [filterJenis, setFilterJenis] = useState<FilterJenis>('Semua');
   const [acuan, setAcuan] = useState(new Date());
+  const [sedangEkspor, setSedangEkspor] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -129,8 +249,48 @@ export default function LaporanScreen() {
     filterJenis === 'Semua' ? true : filterJenis === 'Pemasukan' ? c.jenis === 'masuk' : c.jenis === 'keluar'
   );
 
-  const handleEkspor = () => {
-    Alert.alert('Ekspor', 'Fitur ekspor belum tersedia pada versi ini.');
+  const handleEkspor = async () => {
+    if (memuat || sedangEkspor) return;
+    if (dataRincian.length === 0) {
+      showAlert('Ekspor Laporan', 'Belum ada catatan pada periode ini untuk diekspor.');
+      return;
+    }
+
+    setSedangEkspor(true);
+    try {
+      if (Platform.OS === 'web') {
+        const csv = '\uFEFF' + buatCsvLaporan(labelPeriode, filterJenis, pendapatan, pengeluaran, saldo, dataRincian);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `laporan-sticky-milk-${toIso(acuan)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      if (requireOptionalNativeModule('ExpoPrint')) {
+        const Print = await import('expo-print');
+        await Print.printAsync({
+          html: buatHtmlLaporan(labelPeriode, filterJenis, pendapatan, pengeluaran, saldo, dataRincian),
+        });
+      } else {
+        await Share.share({
+          title: `Laporan Keuangan ${labelPeriode}`,
+          message: buatTeksLaporan(labelPeriode, filterJenis, pendapatan, pengeluaran, saldo, dataRincian),
+        });
+      }
+    } catch (err) {
+      const pesan = err instanceof Error ? err.message : String(err);
+      if (!/cancel/i.test(pesan)) {
+        showAlert('Gagal mengekspor', 'Terjadi kesalahan saat mengekspor laporan.');
+      }
+    } finally {
+      setSedangEkspor(false);
+    }
   };
 
   return (
@@ -184,8 +344,10 @@ export default function LaporanScreen() {
 
           <View style={styles.headerRiwayat}>
             <Text style={styles.riwayatJudul}>Rincian</Text>
-            <TouchableOpacity onPress={handleEkspor}>
-              <Text style={styles.ekspor}>Ekspor</Text>
+            <TouchableOpacity onPress={handleEkspor} disabled={sedangEkspor || memuat}>
+              <Text style={[styles.ekspor, (sedangEkspor || memuat) && { opacity: 0.5 }]}>
+                {sedangEkspor ? 'Mengekspor…' : 'Ekspor'}
+              </Text>
             </TouchableOpacity>
           </View>
 

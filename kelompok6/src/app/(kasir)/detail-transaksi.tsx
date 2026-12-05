@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { requireOptionalNativeModule } from 'expo';
 import { useFonts } from 'expo-font';
 import { Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { Nunito_400Regular, Nunito_700Bold } from '@expo-google-fonts/nunito';
@@ -12,7 +13,8 @@ import PageTemplate from '@/components/templates/PageTemplate';
 import { DesignTokens } from '@/constants/design-tokens';
 import { useKeranjang } from '@/context/keranjang-context';
 import { formatRupiah } from '@/context/produk-context';
-import { formatTanggal } from '@/utils/detail-transaksi';
+import { formatTanggal, type DetailTransaksi } from '@/utils/detail-transaksi';
+import { showAlert } from '@/utils/show-alert';
 
 const C = DesignTokens.color;
 
@@ -26,6 +28,99 @@ const KE_ANTREAN = '/(kasir)/kasir';
 
 // warna badge "Selesai" dari desain SVG (belum ada di design-tokens)
 const SELESAI = { bg: 'rgba(92, 119, 98, 0.14)', teks: '#5C7762' };
+
+const escHtml = (teks: string) =>
+  teks.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Susun HTML struk bergaya thermal untuk dikirim ke layanan cetak perangkat (expo-print). */
+function buatHtmlStruk(detail: DetailTransaksi): string {
+  const barisItem = detail.items
+    .map(
+      (it) => `
+      <div class="item">
+        <div class="item-nama">${escHtml(it.nama)}</div>
+        <div class="baris">
+          <span>${it.qty} x ${formatRupiah(it.harga)}</span>
+          <span>${formatRupiah(it.qty * it.harga)}</span>
+        </div>
+      </div>`
+    )
+    .join('');
+
+  const barisTunai =
+    detail.metode === 'Tunai'
+      ? `
+      <div class="baris"><span>Uang diterima</span><span>${formatRupiah(detail.uangDiterima)}</span></div>
+      <div class="baris"><span>Kembalian</span><span>${formatRupiah(detail.kembalian)}</span></div>`
+      : '';
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { margin: 8mm; }
+    body { font-family: 'Courier New', monospace; width: 260px; margin: 0 auto; color: #111; font-size: 12px; }
+    .tengah { text-align: center; }
+    .judul { font-size: 16px; font-weight: bold; margin-bottom: 2px; }
+    .sub { font-size: 11px; color: #444; margin-bottom: 8px; }
+    .garis { border-top: 1px dashed #333; margin: 8px 0; }
+    .baris { display: flex; justify-content: space-between; margin: 3px 0; }
+    .item { margin-bottom: 6px; }
+    .item-nama { font-weight: bold; }
+    .total { font-size: 14px; font-weight: bold; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="tengah">
+    <div class="judul">STICKY MILK</div>
+    <div class="sub">Struk Pembayaran</div>
+  </div>
+  <div class="garis"></div>
+  <div class="baris"><span>No.</span><span>${escHtml(detail.id)}</span></div>
+  <div class="baris"><span>Tanggal</span><span>${escHtml(formatTanggal(detail.waktu))}</span></div>
+  <div class="baris"><span>Kasir</span><span>${escHtml(detail.kasir)}</span></div>
+  <div class="baris"><span>Metode</span><span>${escHtml(detail.metode)}</span></div>
+  <div class="garis"></div>
+  ${barisItem}
+  <div class="garis"></div>
+  <div class="baris"><span>Subtotal</span><span>${formatRupiah(detail.subtotal)}</span></div>
+  ${barisTunai}
+  <div class="baris total"><span>Total</span><span>${formatRupiah(detail.total)}</span></div>
+  <div class="garis"></div>
+  <div class="tengah sub">Terima kasih telah berbelanja!</div>
+</body>
+</html>`;
+}
+
+/** Format struk teks polos sebagai cadangan (Share / app printer Bluetooth) bila modul ExpoPrint belum ada di build. */
+function buatTeksStruk(detail: DetailTransaksi): string {
+  const garis = '--------------------------------';
+  const itemTeks = detail.items
+    .map((it) => `${it.nama}\n  ${it.qty} x ${formatRupiah(it.harga)} = ${formatRupiah(it.qty * it.harga)}`)
+    .join('\n');
+  const tunaiTeks =
+    detail.metode === 'Tunai'
+      ? `\nUang diterima : ${formatRupiah(detail.uangDiterima)}\nKembalian     : ${formatRupiah(detail.kembalian)}`
+      : '';
+
+  return [
+    '          STICKY MILK',
+    '        Struk Pembayaran',
+    garis,
+    `No.     : ${detail.id}`,
+    `Tanggal : ${formatTanggal(detail.waktu)}`,
+    `Kasir   : ${detail.kasir}`,
+    `Metode  : ${detail.metode}`,
+    garis,
+    itemTeks,
+    garis,
+    `Subtotal      : ${formatRupiah(detail.subtotal)}${tunaiTeks}`,
+    `TOTAL         : ${formatRupiah(detail.total)}`,
+    garis,
+    '  Terima kasih telah berbelanja!',
+  ].join('\n');
+}
 
 function BarisInfo({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
@@ -43,16 +138,40 @@ export default function DetailTransaksiScreen() {
   const [fontsLoaded] = useFonts({ Poppins_700Bold, Nunito_400Regular, Nunito_700Bold });
 
   const [cetakSelesai, setCetakSelesai] = useState(false);
+  const [sedangMencetak, setSedangMencetak] = useState(false);
 
   const detail = id ? cariDetail(id) : undefined;
 
   // tombol kembali: ke halaman asal bila ada (mis. Riwayat), default ke Antrean
   const keAsal = () => router.navigate((kembali || KE_ANTREAN) as Href);
 
-  // Sementara hanya simulasi (printer belum terhubung): tampilkan modal berhasil
-  const handleCetak = () => {
-    if (!detail) return;
-    setCetakSelesai(true);
+  // Kirim struk ke printer perangkat (expo-print) jika modul native tersedia, atau fallback ke Share sistem
+  const handleCetak = async () => {
+    if (!detail || sedangMencetak) return;
+    setSedangMencetak(true);
+    try {
+      const adaExpoPrint = Platform.OS === 'web' || Boolean(requireOptionalNativeModule('ExpoPrint'));
+      if (adaExpoPrint) {
+        const Print = await import('expo-print');
+        await Print.printAsync({ html: buatHtmlStruk(detail) });
+        setCetakSelesai(true);
+      } else {
+        const hasil = await Share.share({
+          title: `Struk ${detail.id}`,
+          message: buatTeksStruk(detail),
+        });
+        if (hasil.action === Share.sharedAction) {
+          setCetakSelesai(true);
+        }
+      }
+    } catch (err) {
+      const pesan = err instanceof Error ? err.message : String(err);
+      if (!/cancel/i.test(pesan)) {
+        showAlert('Gagal mencetak struk', 'Pastikan printer terhubung atau coba lagi.');
+      }
+    } finally {
+      setSedangMencetak(false);
+    }
   };
 
   // modal ditutup (tombol OK / tombol back Android) -> pindah ke Antrean
@@ -127,9 +246,14 @@ export default function DetailTransaksiScreen() {
 
             {/* Tombol cetak struk */}
             <View style={styles.footer}>
-              <AppButton onPress={handleCetak} accessibilityLabel="Cetak struk" style={styles.printBtn}>
+              <AppButton
+                onPress={handleCetak}
+                disabled={sedangMencetak}
+                accessibilityLabel="Cetak struk"
+                style={styles.printBtn}
+              >
                 <Ionicons name="print-outline" size={24} color={C.white} />
-                <Text style={styles.printText}>Cetak Struk</Text>
+                <Text style={styles.printText}>{sedangMencetak ? 'Mencetak…' : 'Cetak Struk'}</Text>
               </AppButton>
             </View>
           </>

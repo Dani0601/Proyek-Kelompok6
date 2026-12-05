@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import AppButton from '@/components/atoms/AppButton';
 import { formatRupiah } from '@/context/produk-context';
 import { modeContohAktif } from '@/lib/ai/forecast-data';
 import {
@@ -35,11 +36,13 @@ const bertanda = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${formatRupiah
 type Props = { transaksi: DetailTransaksi[] };
 
 export default function PerkiraanVsKenyataan({ transaksi }: Props) {
+  const [tampilkan, setTampilkan] = useState(false);
   const [baris, setBaris] = useState<BarisEvaluasi[]>([]);
   const [menghitung, setMenghitung] = useState(true);
   const [galat, setGalat] = useState(false);
 
   useEffect(() => {
+    if (!tampilkan) return;
     let batal = false;
     setMenghitung(true);
     setGalat(false);
@@ -59,11 +62,30 @@ export default function PerkiraanVsKenyataan({ transaksi }: Props) {
     return () => {
       batal = true;
     };
-  }, [transaksi]);
+  }, [tampilkan, transaksi]);
 
   const dataContoh = modeContohAktif();
   const ringkas = rangkumanMingguan(baris);
   const adaYangBukanBukti = baris.some((b) => !b.dihitungSebagaiBukti);
+
+  if (!tampilkan) {
+    return (
+      <View style={styles.wadah}>
+        <Text style={styles.judul}>Perkiraan vs Kenyataan</Text>
+        <Text style={styles.keadaan}>
+          Bandingkan hasil prediksi AI dengan penjualan nyata selama {HARI_EVALUASI} hari terakhir.
+        </Text>
+        <AppButton
+          style={styles.tombolPrediksi}
+          textStyle={styles.tombolPrediksiTeks}
+          onPress={() => setTampilkan(true)}
+          accessibilityLabel="Lihat Prediksi"
+        >
+          Lihat Prediksi
+        </AppButton>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wadah}>
@@ -166,4 +188,11 @@ const styles = StyleSheet.create({
   selisih: { fontSize: 11, color: '#8A7A6B', marginTop: 2 },
 
   catatan: { fontSize: 11, color: '#8A7A6B', lineHeight: 16, marginTop: 8 },
+  tombolPrediksi: {
+    marginTop: 12,
+    backgroundColor: '#8B5A3C',
+    borderRadius: 12,
+    paddingVertical: 11,
+  },
+  tombolPrediksiTeks: { fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' },
 });

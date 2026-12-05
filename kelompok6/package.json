@@ -21,6 +21,7 @@
     "expo-image": "~58.0.18",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-print": "~58.0.9",
     "expo-router": "~58.0.32",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
@@ -39,10 +40,12 @@
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.13.0"
   },
-    "expo": {
+  "expo": {
     "doctor": {
       "reactNativeDirectoryCheck": {
-        "exclude": ["react-native-fast-tflite"]
+        "exclude": [
+          "react-native-fast-tflite"
+        ]
       }
     }
   },
@@ -51,7 +54,7 @@
     "cross-env": "^10.1.0",
     "typescript": "~6.0.3"
   },
-    "scripts": {
+  "scripts": {
     "start": "cross-env NODE_OPTIONS=--max-old-space-size=4096 expo start",
     "start:go": "cross-env NODE_OPTIONS=--max-old-space-size=4096 expo start --go",
     "android": "cross-env NODE_OPTIONS=--max-old-space-size=4096 expo start --android",

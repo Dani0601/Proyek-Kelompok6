@@ -12,6 +12,7 @@ import { useFonts } from 'expo-font';
 import { Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import { jalankanUji } from '@/lib/ai/forecast-uji';
+import AppAlertHost from '@/components/organisms/AppAlertHost';
 /**
  * Provider data dipasang sebelum login dan langsung mengambil data. Setelah RLS diketatkan
  * (tahap 2b), pengambilan itu ditolak untuk pengguna yang belum login. Komponen ini memuat
@@ -79,6 +80,7 @@ export default function RootLayout() {
             <SinkronData />
             <StatusBar style="dark" />
             <Navigator />
+            <AppAlertHost />
           </ProdukProvider>
         </BahanProvider>
       </OrderProvider>

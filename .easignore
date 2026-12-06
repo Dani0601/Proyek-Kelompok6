@@ -1,0 +1,14 @@
+# Abaikan file dokumentasi & bukti di root agar upload EAS Build kecil dan cepat
+/*.gif
+/*.png
+/*.jpg
+/*.jpeg
+/*.md
+/*.docx
+/*.patch
+/k4_forecast/
+/kelompok6/docs/
+/kelompok6/node_modules/
+/kelompok6/.expo/
+/kelompok6/.vscode/
+/kelompok6/.claude/

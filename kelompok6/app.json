@@ -52,6 +52,12 @@
         "projectId": "7c23a962-cf56-4862-bf5b-deca57b541be"
       }
     },
-    "owner": "dani_h0601"
+    "owner": "dani_h0601",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7c23a962-cf56-4862-bf5b-deca57b541be"
+    }
   }
 }

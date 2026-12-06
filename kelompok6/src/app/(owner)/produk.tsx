@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   Pressable,
@@ -23,6 +22,7 @@ import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-goo
 import { DesignTokens } from '@/constants/design-tokens';
 import { priceLabel, useProduk, type Kategori, type Produk } from '@/context/produk-context';
 import { supabase } from '@/lib/supabase';
+import { showAlert } from '@/utils/show-alert';
 import { sudahSegar } from '@/lib/segar';
 
 const COLORS = {
@@ -94,7 +94,7 @@ export default function ProdukScreen() {
     try {
       await hapusProduk(deleteTarget.id);
     } catch (e) {
-      Alert.alert('Gagal menghapus', e instanceof Error ? e.message : 'Terjadi kesalahan.');
+      showAlert('Gagal menghapus', e instanceof Error ? e.message : 'Terjadi kesalahan.');
     } finally {
       setDeleteTarget(null);
     }

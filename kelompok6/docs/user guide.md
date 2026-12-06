@@ -611,6 +611,10 @@ Instal APK versi baru. Belum ada pembaruan otomatis (EAS Update) yang disiapkan.
 | Versi | Tanggal | Perubahan |
 | ----- | ------- | --------- |
 | 1.0.0 | 5 Desember 2026 | Rilis awal: login Google berbasis peran, kelola produk dan stok, laporan keuangan, kasir dan antrean, struk, perkiraan penjualan di HP dengan cadangan rata-rata 7 hari, cetak lewat `expo-print` |
+| 1.0.1 | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran APK menjadi sekitar 135 MB. |
+
+> Aturan: setiap build baru (naik versi) wajib memeriksa ulang panduan ini —
+> langkah dan changelog diperbarui bersamaan dengan rilis.
 
 > Aturan: setiap build baru (naik versi) wajib memeriksa ulang panduan ini —
 > langkah dan changelog diperbarui bersamaan dengan rilis.

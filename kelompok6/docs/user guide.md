@@ -1,6 +1,6 @@
 # User Guide — Sticky Milk
 
-Versi: 1.0.0 (sama dengan `version` di `app.json`)
+Versi: 2.0.0 (sama dengan `version` di `app.json`)
 Tanggal: Sabtu, 05 Desember 2026
 Kelompok: Kelas B Kelompok 6
 Anggota: Dani Hidayat (2488010016), Dimas Faturohman (2488010003), Istafty Keva Yuftika (2488010007), Alfiah Lutfi Sabilah (2488010032)
@@ -92,7 +92,7 @@ nama tombol persis seperti yang tampil di layar.
 Siapkan:
 - HP Android dengan ruang penyimpanan yang cukup. Ukuran berkas APK 141 MB.
 - Sambungan internet (Wi-Fi atau data seluler) untuk mengunduh dan untuk memakai aplikasi.
-- Berkas APK Sticky Milk dari Google Drive : https://drive.google.com/file/d/1t9Sy1LCLs1RzFPgIXT8iGLryLrY0iHgA/view?usp=sharing. 
+- Berkas APK Sticky Milk dari Google Drive : https://drive.google.com/drive/folders/1aFY2wRoUQ4q2BOyA3ZoxrJT3ca8s73l_?usp=sharing. 
 - dibuat pada 5 Desember 2026.
 - Email Google Anda yang **sudah didaftarkan Owner** (lihat Bagian 3).
 
@@ -608,11 +608,11 @@ Instal APK versi baru. Belum ada pembaruan otomatis (EAS Update) yang disiapkan.
 
 ## 7. Changelog
 
-| Versi | Tanggal | Perubahan |
-| ----- | ------- | --------- |
-| 1.0.0 | 5 Desember 2026 | Rilis awal: login Google berbasis peran, kelola produk dan stok, laporan keuangan, kasir dan antrean, struk, perkiraan penjualan di HP dengan cadangan rata-rata 7 hari, cetak lewat `expo-print` |
-| 1.0.1 | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran APK menjadi sekitar 135 MB. |
-
+| Versi | Profile | Tanggal | Perubahan |
+| ----- | ------- | --------- | --------- |
+| 1.0.0 | Preview | 5 Desember 2026 | Rilis awal: login Google berbasis peran, kelola produk dan stok, laporan keuangan, kasir dan antrean, struk, perkiraan penjualan di HP dengan cadangan rata-rata 7 hari, cetak lewat `expo-print` |
+| 2.0.0 | Preview | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran APK menjadi sekitar 135 MB. |
+| 3.0.0 | Preview | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran AAB menjadi sekitar 100 MB. |
 > Aturan: setiap build baru (naik versi) wajib memeriksa ulang panduan ini —
 > langkah dan changelog diperbarui bersamaan dengan rilis.
 

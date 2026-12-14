@@ -33,6 +33,7 @@ Universitas Islam Negeri Siber Syekh Nurjati Cirebon
 5. Troubleshooting
 6. FAQ
 7. Changelog
+8. Video Demo
 
 ## 1. Pengantar
 
@@ -613,6 +614,11 @@ Instal APK versi baru. Belum ada pembaruan otomatis (EAS Update) yang disiapkan.
 | 1.0.0 | Preview | 5 Desember 2026 | Rilis awal: login Google berbasis peran, kelola produk dan stok, laporan keuangan, kasir dan antrean, struk, perkiraan penjualan di HP dengan cadangan rata-rata 7 hari, cetak lewat `expo-print` |
 | 2.0.0 | Preview | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran APK menjadi sekitar 135 MB. |
 | 3.0.0 | Preview | 7 Desember 2026 | Kotak pemberitahuan (peringatan, konfirmasi hapus, dan pesan galat) kini tampil dengan tampilan khusus aplikasi. Ukuran AAB menjadi sekitar 100 MB. |
+
+## 8. Video Demo
+
+[Link Video Demo](https://youtu.be/qomTv2gTcqQ)
+
 > Aturan: setiap build baru (naik versi) wajib memeriksa ulang panduan ini —
 > langkah dan changelog diperbarui bersamaan dengan rilis.
 

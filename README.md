@@ -19,7 +19,5 @@ npx eas-cli build --platform android --profile production
 ```
 
 ## Dokumentasi
-- **User Guide:** [kelompok6/docs/USER-GUIDE.md](kelompok6/docs/USER-GUIDE.md)
-- **Skrip Video Demo:** [kelompok6/docs/skrip-video-demo.md](kelompok6/docs/skrip-video-demo.md)
-- **Draft Laporan UAS:** [kelompok6/docs/LAPORAN-UAS-DRAFT.md](kelompok6/docs/LAPORAN-UAS-DRAFT.md)
-- **Screenshot Perangkat:** `kelompok6/docs/screenshot/`
+Video user guide : <https://youtu.be/qomTv2gTcqQ>
+
